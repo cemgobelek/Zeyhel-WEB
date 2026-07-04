@@ -1,6 +1,11 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import emailjs from "@emailjs/browser";
+
+const EMAILJS_SERVICE_ID = "service_4vscvu2";
+const EMAILJS_TEMPLATE_ID = "template_piz2m0h";
+const EMAILJS_PUBLIC_KEY = "533bC6OQ-LFTq59Ua";
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -20,14 +25,24 @@ export default function Contact() {
     e.preventDefault();
     setStatus("sending");
 
-    // EmailJS entegrasyonu için: SERVICE_ID, TEMPLATE_ID ve PUBLIC_KEY buraya gelecek
-    // Şu an konsola yazıyor, mail hesabı açıldıktan sonra bağlanacak
-    console.log("Form verisi:", form);
-
-    // Simüle edilmiş gönderim (mail bağlantısı kurulunca kaldırılacak)
-    await new Promise((r) => setTimeout(r, 1000));
-    setStatus("success");
-    setForm({ name: "", company: "", email: "", phone: "", message: "" });
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          name: form.name,
+          company: form.company,
+          email: form.email,
+          phone: form.phone,
+          message: form.message,
+        },
+        EMAILJS_PUBLIC_KEY
+      );
+      setStatus("success");
+      setForm({ name: "", company: "", email: "", phone: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -51,8 +66,8 @@ export default function Contact() {
               {
                 icon: "✉️",
                 label: "E-posta",
-                value: "info@zeyhelDanışmanlık.com",
-                note: "Yakında aktif olacak",
+                value: "info@zeyhel.com",
+                note: "24 saat içinde yanıt veririz",
               },
               {
                 icon: "📍",
@@ -168,6 +183,11 @@ export default function Contact() {
                   {status === "sending" ? "Gönderiliyor..." : "Mesaj Gönder"}
                 </button>
 
+                {status === "error" && (
+                  <p className="text-xs text-red-400 text-center">
+                    Bir hata oluştu, lütfen tekrar deneyin.
+                  </p>
+                )}
                 <p className="text-xs text-slate-600 text-center">
                   Bilgileriniz üçüncü taraflarla paylaşılmaz.
                 </p>
